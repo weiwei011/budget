@@ -82,6 +82,45 @@ td.g{color:#8A6A3E}
 .combo .no{color:var(--warn)}
 .combo .btn{padding:6px 10px;font-size:14px;white-space:nowrap}
 .tools{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pfhead,.pfrow{display:grid;grid-template-columns:1fr 64px 112px;gap:8px;align-items:center}
+.pfhead{color:var(--muted);font-size:13px;margin:14px 0 6px}
+.pfhead span:not(:first-child){text-align:right}
+.pfrow{padding:8px 0 10px;border-bottom:1px dashed var(--line)}
+.pfrow .nm{display:flex;flex-direction:column;line-height:1.3}
+.pfrow .nm small{color:var(--muted);font-size:12px}
+.pfrow .meter{grid-column:1/-1;position:relative;height:8px;background:var(--bg);border-radius:99px;margin-top:2px}
+.pfrow .meter i{position:absolute;left:0;top:0;bottom:0;border-radius:99px}
+.pfrow .meter s{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink);text-decoration:none}
+.pfrow .st{grid-column:1/-1;font-size:12.5px;color:var(--muted);margin-top:-2px}
+.pfrow .st .off{color:var(--warn);font-weight:500}
+.buy{display:grid;grid-template-columns:1fr auto;gap:4px 10px;margin-top:10px;font-variant-numeric:tabular-nums}
+.buy div{display:contents}
+.buy span small{color:var(--muted);font-size:12.5px;margin-left:6px}
+.buy b{text-align:right}
+.stat{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.stat div{background:var(--field);border-radius:12px;padding:8px 10px}
+.stat small{display:block;color:var(--muted);font-size:12.5px}
+.stat b{font-size:15px;font-variant-numeric:tabular-nums}
+.stat .up{color:var(--sage-d)}.stat .dn{color:var(--warn)}
+.chart svg{width:100%;height:auto;display:block}
+.keys{display:flex;gap:14px;font-size:13px;color:var(--muted);margin:6px 0 0}
+.keys i{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-right:5px}
+select.sel{width:150px;justify-self:end;text-align:right}
+.loan{display:grid;grid-template-columns:1fr 1fr;gap:6px 8px;background:var(--field);border-radius:14px;padding:10px 12px;margin-bottom:8px}
+.loan .hd{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.loan .hd input{width:auto;flex:1;font-weight:500}
+.loan label{font-size:13px;color:var(--muted);display:flex;flex-direction:column;gap:2px}
+.big{background:var(--field);border-radius:14px;padding:12px 14px;margin:12px 0}
+.big div{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:3px 0}
+.big span{color:var(--muted);font-size:14px}
+.big b{font-variant-numeric:tabular-nums;font-size:17px;text-align:right}
+.big b.ok{color:var(--sage-d)}.big b.no{color:var(--warn)}
+.combo .acts{display:flex;flex-direction:column;gap:6px;align-items:stretch}
+.combo .btn.ghost{background:var(--card)}
+.pfrow .nm small.pick{color:var(--sage-d);font-weight:500}
+.mkeys{display:flex;gap:14px;font-size:13px;color:var(--muted);margin:6px 0 0}
+.mkeys i{display:inline-block;width:10px;height:10px;border-radius:3px;vertical-align:-1px;margin-right:5px}
+td .x{border:0;background:none;color:var(--warn);font-size:18px;padding:0 4px}
 @media print{.no-print{display:none!important}body{background:#fff}}
 </style>
 </head>
@@ -133,6 +172,69 @@ td.g{color:#8A6A3E}
   </div>
 </section>
 
+<section id="monSec">
+  <h2>每月收支紀錄</h2>
+  <div class="stat" id="mStat"></div>
+  <div class="chart" id="mChart"></div>
+  <div class="mkeys"><span><i style="background:#7A9E8E"></i>收入</span><span><i style="background:#C98B84"></i>支出</span></div>
+  <button class="btn no-print" id="mSnap" style="width:100%;margin-top:12px">記錄本月收支（月底按一次）</button>
+  <p class="hint">同一個月重複按會覆蓋成最新數字。下個月改收支前先按，就能留下每個月的紀錄。</p>
+  <div class="tbl"><table><thead><tr><th>月份</th><th>收入</th><th>支出</th><th>結餘</th><th>儲蓄率</th><th class="no-print"></th></tr></thead><tbody id="mBody"></tbody></table></div>
+</section>
+
+<section id="pfSec">
+  <h2>海外資產配置</h2>
+  <p class="hint" style="margin:0 0 12px">設定目標比例，填入目前持有市值。每月的投資資金會優先補比例不夠的類別，不用賣出也能慢慢回到目標。</p>
+  <p class="label" style="margin-top:0">配置範本</p>
+  <div class="chips" id="pfPreset"></div>
+  <div class="field" style="margin-top:14px"><label for="pfFx">美元匯率（1 美元＝台幣）</label><input id="pfFx" class="num" type="number" inputmode="decimal" step="0.01"></div>
+  <p class="label">市值用什麼幣別輸入</p>
+  <div class="seg" id="pfUnit"><button data-u="twd">新台幣</button><button data-u="usd">美元</button></div>
+  <div class="pfhead"><span>資產類別</span><span>目標 %</span><span id="pfValHead">目前市值</span></div>
+  <div id="pfRows"></div>
+  <div class="total"><span>投資總市值</span><b id="pfTotal"></b></div>
+  <p class="hint" id="pfNote"></p>
+  <div class="box" style="margin-top:12px">
+    <strong>本月這樣買</strong>
+    <div class="field" style="margin-top:8px"><label for="pfC">本月投入（台幣）</label><input id="pfC" class="num" type="number" inputmode="decimal"></div>
+    <div class="field"><label for="pfMin">單筆最少買</label><input id="pfMin" class="num" type="number" inputmode="decimal"></div>
+    <p class="hint" style="margin:0">本月投入留空會自動帶入「投資資金」。低於單筆最少買的項目會併到其他類別，省下複委託的最低手續費。</p>
+    <div class="buy" id="pfBuy"></div>
+    <button class="btn no-print" id="pfApply" style="width:100%;margin-top:12px">已照這樣買進，加到目前市值</button>
+  </div>
+</section>
+
+<section id="growSec">
+  <h2>資產成長紀錄</h2>
+  <div class="stat" id="grStat"></div>
+  <div class="field"><label for="grContrib">累積投入本金</label><input id="grContrib" class="num" type="number" inputmode="decimal"></div>
+  <p class="hint" style="margin:0 0 10px">按上面「已照這樣買進」會自動累加；之前就有的持股，請把當初投入的總金額填在這裡。</p>
+  <div class="chart" id="grChart"></div>
+  <div class="keys"><span><i style="background:var(--sage-d)"></i>總資產</span><span><i style="background:#C4B8A9"></i>投入本金＋預備金</span></div>
+  <button class="add no-print" id="grSnap" style="margin-top:12px">記錄本月資產（先更新市值再按）</button>
+  <div class="tbl"><table><thead><tr><th>月份</th><th>總資產</th><th>投資市值</th><th>較上月</th><th class="no-print"></th></tr></thead><tbody id="grBody"></tbody></table></div>
+</section>
+
+<section id="goalSec">
+  <h2>股息目標試算</h2>
+  <p class="hint" style="margin:0 0 12px">先算出每月要繳的貸款，再反推要累積多少資產，才能只靠股息付清。成長期報酬沿用下方「年金試算」的年化報酬。</p>
+  <div class="field"><label for="gAge">現在幾歲</label><input id="gAge" data-g="age" class="num" type="number" inputmode="decimal"></div>
+  <div class="field"><label for="gGoal">希望幾歲達成</label><input id="gGoal" data-g="goalAge" class="num" type="number" inputmode="decimal"></div>
+  <p class="label">要靠股息支付的貸款</p>
+  <div id="gLoans"></div>
+  <button class="add no-print" id="gAddLoan">＋ 新增一筆貸款</button>
+  <div class="field" style="margin-top:12px"><label for="gYld">配息型 ETF 殖利率 %</label><input id="gYld" data-g="yld" class="num" type="number" inputmode="decimal" step="0.1"></div>
+  <div class="field"><label for="gTax">股息稅與保費折損 %</label><input id="gTax" data-g="tax" class="num" type="number" inputmode="decimal" step="0.5"></div>
+  <div class="field"><label for="gBuf">安全緩衝 %</label><input id="gBuf" data-g="buf" class="num" type="number" inputmode="decimal" step="5"></div>
+  <div class="field"><label for="gSw">提前幾年開始轉配息</label><input id="gSw" data-g="sw" class="num" type="number" inputmode="decimal"></div>
+  <div class="big" id="gOut"></div>
+  <button class="add no-print" id="gToAn">把所需資產設為年金試算目標</button>
+  <p class="label">成長轉配息時間表</p>
+  <p class="hint" style="margin:0">前期全力成長，達成前幾年每年把一部分換成配息型 ETF，避免一次在低點全部換掉。</p>
+  <div class="tbl"><table><thead><tr><th>年齡</th><th>成長型</th><th>配息型</th><th>預估總資產</th></tr></thead><tbody id="gGlide"></tbody></table></div>
+  <p class="hint">殖利率、稅負都是假設值。配息每年會波動，緩衝是為了配息變少時還付得出來。</p>
+</section>
+
 <section id="annuity">
   <h2>年金試算</h2>
   <div class="field"><label for="anTarget">目標總金額</label><input id="anTarget" data-an="target" class="num" type="number" inputmode="decimal"></div>
@@ -142,6 +244,7 @@ td.g{color:#8A6A3E}
   <div class="field"><label for="anMax">月存上限</label><input id="anMax" data-an="max" class="num" type="number" inputmode="decimal"></div>
   <div class="field"><label for="anStep">級距</label><input id="anStep" data-an="step" class="num" type="number" inputmode="decimal"></div>
   <button class="add no-print" id="anUseInv">用本月「投資資金」當月存上限</button>
+  <p class="hint">買海外 ETF 時，年化報酬建議填扣掉內扣費用與股息預扣稅後的數字，下方 ETF 比較的「套用」按鈕已經幫你扣好。</p>
   <div class="tbl"><table><thead><tr><th>每月存</th><th>年</th><th>月數</th><th>總投入</th><th>複利獲利</th></tr></thead><tbody id="anBody"></tbody></table></div>
 </section>
 
@@ -150,13 +253,16 @@ td.g{color:#8A6A3E}
   <div class="field"><label for="etfYears">期望年限</label><input id="etfYears" class="num" type="number" inputmode="decimal"></div>
   <div class="field"><label for="etfMonthly">比較月存</label><input id="etfMonthly" class="num" type="number" inputmode="decimal"></div>
   <p class="label">市場範圍</p>
-  <div class="seg" id="etfScope"><button data-s="tw">台灣</button><button data-s="gl">全球</button><button data-s="all">全部比較</button></div>
+  <div class="seg" id="etfScope"><button data-s="tw">台股</button><button data-s="gl">台股掛牌海外</button><button data-s="os">海外直購</button><button data-s="all">全部</button></div>
+  <div class="field" style="margin-top:12px"><label for="etfCap">股票單一國家上限</label><select id="etfCap" class="sel"><option value="100">不限制</option><option value="50">50%</option><option value="60">60%</option><option value="70">70%</option><option value="80">80%</option></select></div>
+  <p class="hint" style="margin:0">股票部位裡，任何一個國家（含台灣、美國）超過上限的組合會被排除，避免集中在單一國家。</p>
   <p class="label">納入類別（可複選）</p>
   <div class="chips" id="etfCats"></div>
   <p class="hint" id="etfInfo" style="margin-top:12px"></p>
   <div id="etfList" style="margin-top:12px"></div>
   <button class="add no-print" id="etfMore">再顯示 12 組</button>
-  <p class="hint">報酬與波動是依長期歷史粗估的假設值，不代表未來表現。代號與數字請到投信官網核對，可以在程式碼的 ETFS 清單裡修改。</p>
+  <p class="hint">「海外直購」是透過複委託或海外券商買的美股、倫敦掛牌 ETF。美國註冊的 ETF 配息會被預扣 30% 稅；愛爾蘭註冊、配息再投入的 UCITS ETF（如 VWRA、CSPX）稅負較低。報酬已扣掉內扣費用與股息稅的估計值。</p>
+  <p class="hint">報酬與波動是依長期歷史粗估的假設值，不代表未來表現。代號、費用率與數字請到發行商官網核對，可以在程式碼的 ETFS 清單裡修改。</p>
 </section>
 
 <section class="no-print">
@@ -199,9 +305,9 @@ const ETFS=[
   {c:'00662',n:'富邦NASDAQ',cat:'海外大盤',m:'gl',r:12,v:21},
   {c:'00757',n:'統一FANG+',cat:'產業主題',m:'gl',r:14,v:30},
   {c:'00830',n:'國泰費城半導體',cat:'產業主題',m:'gl',r:13,v:30},
-  {c:'006205',n:'富邦上証',cat:'新興市場',m:'gl',r:3,v:23},
-  {c:'00885',n:'富邦越南',cat:'新興市場',m:'gl',r:5,v:25},
-  {c:'00652',n:'富邦印度',cat:'新興市場',m:'gl',r:8,v:21},
+  {c:'006205',n:'富邦上証',cat:'新興市場',m:'gl',r:3,v:23,cx:{CN:1}},
+  {c:'00885',n:'富邦越南',cat:'新興市場',m:'gl',r:5,v:25,cx:{VN:1}},
+  {c:'00652',n:'富邦印度',cat:'新興市場',m:'gl',r:8,v:21,cx:{IN:1}},
   {c:'00712',n:'復華富時不動產',cat:'REITs',m:'gl',r:5,v:18},
   {c:'00714',n:'群益道瓊美國地產',cat:'REITs',m:'gl',r:5,v:20},
   {c:'00635U',n:'期元大S&P黃金',cat:'商品黃金',m:'gl',r:6,v:15},
@@ -213,21 +319,82 @@ const ETFS=[
   {c:'00751B',n:'元大AAA至A公司債',cat:'公司債',m:'gl',r:3.8,v:10},
   {c:'00772B',n:'中信高評級公司債',cat:'公司債',m:'gl',r:4,v:10},
   {c:'00870B',n:'元大15年EM主權債',cat:'新興債',m:'gl',r:4.5,v:12},
-  {c:'00749B',n:'凱基新興債10年+',cat:'新興債',m:'gl',r:4.5,v:12}
+  {c:'00749B',n:'凱基新興債10年+',cat:'新興債',m:'gl',r:4.5,v:12},
+  // 海外直購（複委託／海外券商）：r = 指數長期報酬假設，er = 內扣費用%，tx = 股息預扣稅拖累%（配息率 × 稅率的估計）
+  {c:'VT',n:'Vanguard 全世界股票',cat:'全球股票',m:'os',g:'glb',r:8.5,v:16,er:.06,tx:.6},
+  {c:'VWRA',n:'Vanguard 富時全世界（愛爾蘭・累積）',cat:'全球股票',m:'os',g:'glb',r:8.5,v:16,er:.14,tx:.25},
+  {c:'VTI',n:'Vanguard 美國整體股市',cat:'海外大盤',m:'os',g:'us',r:9.5,v:17,er:.03,tx:.4},
+  {c:'VOO',n:'Vanguard S&P 500',cat:'海外大盤',m:'os',g:'us',r:9.5,v:16,er:.03,tx:.4},
+  {c:'CSPX',n:'iShares S&P 500（愛爾蘭・累積）',cat:'海外大盤',m:'os',g:'us',r:9.5,v:16,er:.07,tx:.2},
+  {c:'VEA',n:'Vanguard 已開發市場（不含美）',cat:'非美已開發',m:'os',g:'dev',r:6.5,v:16,er:.03,tx:.9},
+  {c:'VXUS',n:'Vanguard 美國以外全球股票',cat:'非美已開發',m:'os',g:'dev',r:6.5,v:16,er:.05,tx:.9},
+  {c:'VWO',n:'Vanguard 新興市場',cat:'新興市場',m:'os',r:6,v:20,er:.06,tx:.9,cx:{CN:.3,IN:.22,TW:.2}},
+  {c:'BND',n:'Vanguard 美國整體債券',cat:'公債',m:'os',r:3.5,v:6,er:.03,tx:.4},
+  {c:'BNDX',n:'Vanguard 國際債券（避險美元）',cat:'公債',m:'os',r:3,v:5,er:.07,tx:.3},
+  {c:'IEF',n:'iShares 美債7-10年',cat:'公債',m:'os',r:3,v:7,er:.15,tx:.4},
+  {c:'GLDM',n:'SPDR 黃金迷你',cat:'商品黃金',m:'os',r:6,v:15,er:.1,tx:0}
 ];
-const ETF_CATS=['市值型','高股息','產業主題','海外大盤','新興市場','REITs','商品黃金','公債','公司債','新興債'];
-const GRP={市值型:'eq',高股息:'eq',產業主題:'eq',海外大盤:'eq',新興市場:'em',REITs:'reit',商品黃金:'gold',公債:'gov',公司債:'corp',新興債:'emb'};
+const ETF_CATS=['全球股票','市值型','高股息','產業主題','海外大盤','非美已開發','新興市場','REITs','商品黃金','公債','公司債','新興債'];
+const NEW_CATS=['全球股票','非美已開發'];
+const GRP={全球股票:'eq',市值型:'eq',高股息:'eq',產業主題:'eq',海外大盤:'eq',非美已開發:'eq',新興市場:'em',REITs:'reit',商品黃金:'gold',公債:'gov',公司債:'corp',新興債:'emb'};
+const drag=x=>(x.er||0)+(x.tx||0);
+const netR=x=>x.r-drag(x);
+const region=x=>x.g||(x.m==='tw'?'tw':'us');
+// 股票的國家曝險（粗估最大幾個國家的比重）：全球股票約 6 成美國、已開發非美最大是日本約 2 成
+const CTY={US:'美國',TW:'台灣',CN:'中國',VN:'越南',IN:'印度',JP:'日本'};
+const REGION_CX={tw:{TW:1},us:{US:1},glb:{US:.62,JP:.05},dev:{JP:.22}};
+function expo(x){
+  if(KIND[GRP[x.cat]]!=='股')return null;
+  if(x.cx)return x.cx;
+  if(x.cat==='REITs')return {US:1};
+  return REGION_CX[region(x)]||{};
+}
+// ETF 對應到配置類別
+function bucketOf(x){
+  if(x.m==='tw')return 'tw';
+  return {全球股票:'glb',海外大盤:'us',產業主題:'us',REITs:'us',非美已開發:'dev',新興市場:'em',商品黃金:'gold',公債:'bond',公司債:'bond',新興債:'bond'}[x.cat]||'us';
+}
+const EQ_CORR={'glb-us':.95,'dev-glb':.9,'dev-us':.8};
+
+// 海外資產配置
+const BUCKETS=[
+  {k:'glb',n:'全球股票',ex:'VT・VWRA',col:'#7A9E8E'},
+  {k:'us',n:'美國股票',ex:'VTI・VOO・CSPX・00646',col:'#86A7C0'},
+  {k:'dev',n:'非美已開發',ex:'VEA・VXUS',col:'#9B8FB5'},
+  {k:'em',n:'新興市場',ex:'VWO',col:'#D2A36C'},
+  {k:'bond',n:'債券',ex:'BND・BNDX・00679B・00694B',col:'#B5AA9C'},
+  {k:'gold',n:'黃金',ex:'GLDM・00635U',col:'#C9B26C'},
+  {k:'tw',n:'台股',ex:'0050・006208',col:'#C98B84'}
+];
+const PRESETS={
+  one:{n:'一檔全球',t:{glb:100}},
+  g80:{n:'全球股債 8:2',t:{glb:80,bond:20}},
+  g60:{n:'全球股債 6:4',t:{glb:60,bond:40}},
+  three:{n:'三基金',t:{us:50,dev:20,em:10,bond:20}},
+  custom:{n:'自訂'}
+};
+const zeros=()=>Object.fromEntries(BUCKETS.map(b=>[b.k,0]));
 const KIND={eq:'股',em:'股',reit:'股',gold:'金',gov:'債',corp:'債',emb:'債'};
 const CORR={'em-em':.55,'em-eq':.6,'eq-reit':.65,'em-reit':.5,'reit-reit':.9,'eq-gold':.05,'em-gold':.2,'gold-reit':.1,'gold-gold':1,'eq-gov':0,'em-gov':.1,'gov-reit':.3,'gold-gov':.3,'gov-gov':.85,'corp-eq':.3,'corp-em':.35,'corp-reit':.45,'corp-gold':.25,'corp-gov':.75,'corp-corp':.95,'emb-eq':.45,'em-emb':.55,'emb-reit':.5,'emb-gold':.25,'emb-gov':.5,'corp-emb':.65,'emb-emb':.9};
 
-const DEFAULT={salary:0,incomes:[],expenses:[],ef:{months:6,saved:0,lastMonth:''},an:{target:25000000,principal:0,rate:8,min:10000,max:50000,step:5000},etf:{years:25,monthly:20000,scope:'all',cats:ETF_CATS.slice()}};
+const DEFAULT={v:2,salary:0,incomes:[],expenses:[],ef:{months:6,saved:0,lastMonth:''},an:{target:25000000,principal:0,rate:8,min:10000,max:50000,step:5000},etf:{years:25,monthly:20000,scope:'all',cap:70,cats:ETF_CATS.slice()},
+  goal:{age:25,goalAge:42,loans:[{n:'房貸',amt:16000000,rate:2.2,yrs:30},{n:'車貸',amt:3200000,rate:3,yrs:5}],yld:5,tax:5,buf:20,sw:5},
+  pf:{preset:'g80',t:{...zeros(),...PRESETS.g80.t},h:zeros(),fx:31,unit:'twd',c:'',min:3000,lastMonth:'',contrib:0,picks:{}},hist:[],months:[]};
 
 const $=s=>document.querySelector(s);
 const num=v=>{const n=parseFloat(v);return isFinite(n)?n:0};
 const fmt=n=>'NT$'+Math.round(num(n)).toLocaleString('zh-TW');
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const ym=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')};
-function merge(s){const d=JSON.parse(JSON.stringify(DEFAULT));s=s||{};return{...d,...s,ef:{...d.ef,...s.ef},an:{...d.an,...s.an},etf:{...d.etf,...s.etf}}}
+function merge(s){
+  const d=JSON.parse(JSON.stringify(DEFAULT));s=s||{};const sp=s.pf||{};
+  const m={...d,...s,ef:{...d.ef,...s.ef},an:{...d.an,...s.an},etf:{...d.etf,...s.etf},goal:{...d.goal,...s.goal},
+    pf:{...d.pf,...sp,t:{...zeros(),...(sp.t||d.pf.t)},h:{...zeros(),...sp.h}},hist:Array.isArray(s.hist)?s.hist:[],months:Array.isArray(s.months)?s.months:[]};
+  m.pf.picks=sp.picks||{};
+  // 舊版資料：自動納入新增的 ETF 類別
+  if(!(s.v>=2)){NEW_CATS.forEach(c=>{if(!m.etf.cats.includes(c))m.etf.cats.push(c)});m.v=2}
+  return m;
+}
 let state=(()=>{try{return merge(JSON.parse(localStorage.getItem(KEY)))}catch(e){return merge()}})();
 function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
 
@@ -315,7 +482,12 @@ function renderAnnuity(){
 function corr(a,b){
   if(a===b)return 1;
   const ga=GRP[a.cat],gb=GRP[b.cat];
-  if(ga==='eq'&&gb==='eq')return a.m===b.m?.88:.6;
+  if(ga==='eq'&&gb==='eq'){
+    const ra=region(a),rb=region(b);
+    if(ra===rb)return ra==='tw'?.88:.92;
+    if(ra==='tw'||rb==='tw')return .6;
+    return EQ_CORR[[ra,rb].sort().join('-')]??.8;
+  }
   return CORR[[ga,gb].sort().join('-')]??.3;
 }
 const volLabel=v=>v<5?'低波動':v<10?'中低波動':v<16?'中波動':v<22?'中高波動':'高波動';
@@ -324,16 +496,23 @@ function combos(){
   const list=ETFS.filter(x=>e.cats.includes(x.cat)&&(e.scope==='all'||x.m===e.scope));
   const out=list.map(x=>[[x,1]]),W=[.8,.7,.6,.5,.4,.3,.2];
   for(let i=0;i<list.length;i++)for(let j=i+1;j<list.length;j++)W.forEach(w=>out.push([[list[i],w],[list[j],1-w]]));
-  const T=num(state.an.target),P=num(state.an.principal),M=num(e.monthly),lim=num(e.years)*12;
+  const T=num(state.an.target),P=num(state.an.principal),M=num(e.monthly),lim=num(e.years)*12,cap=num(e.cap)||100;
+  let cut=0;
   const res=out.map(parts=>{
-    let ret=0,va=0;const mix={股:0,債:0,金:0};
-    parts.forEach(([x,w])=>{ret+=w*x.r;mix[KIND[GRP[x.cat]]]+=w});
+    // 股票部位的國家集中度
+    const cx={};let sw=0;
+    parts.forEach(([x,w])=>{const ex=expo(x);if(!ex)return;sw+=w;Object.entries(ex).forEach(([k,f])=>cx[k]=(cx[k]||0)+w*f)});
+    let top=null;Object.entries(cx).forEach(([k,v])=>{if(!top||v>top[1])top=[k,v]});
+    const topPct=top&&sw>0?top[1]/sw*100:0;
+    if(topPct>cap+1e-6){cut++;return null}
+    let ret=0,va=0,dr=0;const mix={股:0,債:0,金:0};
+    parts.forEach(([x,w])=>{ret+=w*netR(x);dr+=w*drag(x);mix[KIND[GRP[x.cat]]]+=w});
     parts.forEach(([x,w])=>parts.forEach(([y,u])=>va+=w*u*x.v*y.v*corr(x,y)));
     const vol=Math.sqrt(va),n=monthsTo(T,P,M,ret);
-    return{parts,ret,vol,eff:ret/vol,n,ok:n<=lim,mix};
-  });
+    return{parts,ret,dr,vol,eff:ret/vol,n,ok:n<=lim,mix,top:top&&sw>0?[top[0],topPct]:null};
+  }).filter(Boolean);
   res.sort((a,b)=>a.ok!==b.ok?(a.ok?-1:1):a.ok?b.eff-a.eff:(a.n===b.n?0:a.n-b.n));
-  return{count:list.length,res};
+  return{count:list.length,res,cut};
 }
 function comboCard(r,best){
   const title=r.parts.map(([x,w])=>`${x.c} ${Math.round(w*100)}%`).join(' ／ ');
@@ -341,15 +520,16 @@ function comboCard(r,best){
   const mix=Object.entries(r.mix).filter(([,w])=>w>.001).map(([k,w])=>`${k} ${Math.round(w*100)}%`).join(' / ');
   const rate=r.ret.toFixed(1);
   const yrs=isFinite(r.n)?`<span class="${r.ok?'ok':'no'}">約 ${(r.n/12).toFixed(1)} 年達標</span>`:'<span class="no">100 年內難達標</span>';
-  return `<div class="combo${best?' best':''}"><div class="top"><h3>${title}${best?'<span class="tag">建議</span>':''}</h3><button class="btn no-print" data-rate="${rate}">套用 ${rate}%</button></div><p>${names}</p><p>年化 ${rate}%，波動約 ${Math.round(r.vol)}%（${volLabel(r.vol)}），效率比 ${r.eff.toFixed(2)}</p><p>${mix}，${yrs}</p></div>`;
+  return `<div class="combo${best?' best':''}"><div class="top"><h3>${title}${best?'<span class="tag">建議</span>':''}</h3><div class="acts no-print"><button class="btn" data-rate="${rate}">套用 ${rate}%</button><button class="btn ghost" data-pick='${JSON.stringify(r.parts.map(([x,w])=>[x.c,Math.round(w*100)]))}'>設為配置</button></div></div><p>${names}</p><p>年化 ${rate}%${r.dr>0?`（已扣費用＋股息稅約 ${r.dr.toFixed(2)}%）`:''}，波動約 ${Math.round(r.vol)}%（${volLabel(r.vol)}），效率比 ${r.eff.toFixed(2)}</p><p>${mix}${r.top?`，股票中${CTY[r.top[0]]||r.top[0]}約 ${Math.round(r.top[1])}%`:''}，${yrs}</p></div>`;
 }
 let etfShow=12;
 function renderEtf(){
   const e=state.etf;
   document.querySelectorAll('#etfScope button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===e.scope));
   document.querySelectorAll('#etfCats button').forEach(b=>b.setAttribute('aria-pressed',e.cats.includes(b.dataset.c)));
-  const {count,res}=combos();
-  $('#etfInfo').textContent=count?`納入 ${count} 檔標的，自動生成 ${res.length} 組配置。達標年數以年金試算的目標金額與已有本金計算。`:'請至少選一個類別，並確認市場範圍內有符合的標的。';
+  const {count,res,cut}=combos();
+  $('#etfCap').value=String(e.cap);
+  $('#etfInfo').textContent=count?`納入 ${count} 檔標的，自動生成 ${res.length} 組配置${cut?`（另有 ${cut} 組單一國家超過上限已排除）`:''}。達標年數以年金試算的目標金額與已有本金計算。`:'請至少選一個類別，並確認市場範圍內有符合的標的。';
   const warn=res.length&&!res[0].ok?'<p class="hint" style="margin:0 0 10px">期望年限內沒有組合能達標，可以提高比較月存或拉長年限。</p>':'';
   $('#etfList').innerHTML=warn+res.slice(0,etfShow).map((r,i)=>comboCard(r,i===0&&r.ok)).join('');
   $('#etfMore').hidden=res.length<=etfShow;
@@ -357,6 +537,232 @@ function renderEtf(){
     state.an.rate=+b.dataset.rate;$('#anRate').value=state.an.rate;update();
     $('#annuity').scrollIntoView({behavior:'smooth'});
   });
+  $('#etfList').querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{
+    const parts=JSON.parse(b.dataset.pick),p=state.pf,t=zeros(),picks={};
+    parts.forEach(([c,w])=>{const x=ETFS.find(e=>e.c===c);const k=bucketOf(x);t[k]+=w;picks[k]=picks[k]?picks[k]+'・'+c:c});
+    const desc=parts.map(([c,w])=>`${c} ${w}%`).join('、');
+    if(!confirm(`把配置目標改成：${desc}？\n原本的目標比例會被取代，目前市值不變。`))return;
+    p.t=t;p.picks=picks;p.preset='custom';renderPfRows();update();
+    $('#pfSec').scrollIntoView({behavior:'smooth'});
+  });
+}
+
+// ===== 海外資產配置 =====
+const pct=(a,b)=>b>0?a/b*100:0;
+const wan=n=>Math.abs(n)>=10000?(n/10000).toFixed(n>=1e6?0:1)+' 萬':Math.round(n).toLocaleString('zh-TW');
+const unitK=k=>state.pf.unit==='usd'&&k!=='tw'?num(state.pf.fx)||1:1;
+const usd=n=>'US$'+Math.round(n/(num(state.pf.fx)||1)).toLocaleString('en-US');
+
+function pfPlan(){
+  const p=state.pf,keys=BUCKETS.map(b=>b.k);
+  const sumT=keys.reduce((s,k)=>s+num(p.t[k]),0);
+  const H=keys.reduce((s,k)=>s+num(p.h[k]),0);
+  const C=p.c===''||p.c==null?Math.max(0,Math.round(last?last.v:0)):Math.max(0,num(p.c));
+  const tw=k=>sumT>0?num(p.t[k])/sumT:0;
+  const buy=zeros();
+  if(C>0&&sumT>0){
+    const d={};keys.forEach(k=>d[k]=Math.max(0,tw(k)*(H+C)-num(p.h[k])));
+    let act=keys.filter(k=>d[k]>0);
+    const fill=()=>{keys.forEach(k=>buy[k]=0);const sd=act.reduce((s,k)=>s+d[k],0);act.forEach(k=>buy[k]=C*d[k]/sd)};
+    fill();
+    const mn=num(p.min);
+    while(act.length>1){
+      const small=act.filter(k=>buy[k]<mn);if(!small.length)break;
+      const k=small.reduce((a,b)=>buy[a]<=buy[b]?a:b);act=act.filter(x=>x!==k);fill();
+    }
+    keys.forEach(k=>buy[k]=Math.round(buy[k]));
+  }
+  return{keys,sumT,H,C,buy,tw};
+}
+
+function renderPfRows(){
+  const p=state.pf;
+  $('#pfRows').innerHTML=BUCKETS.map(b=>{
+    const v=num(p.h[b.k])/unitK(b.k);
+    return `<div class="pfrow" data-k="${b.k}"><span class="nm">${b.n}${p.picks&&p.picks[b.k]&&num(p.t[b.k])>0?`<small class="pick">已選：${esc(p.picks[b.k])}</small>`:`<small>${b.ex}</small>`}</span>`+
+      `<input class="num" type="number" inputmode="decimal" aria-label="${b.n} 目標百分比" data-t value="${num(p.t[b.k])||''}" placeholder="0">`+
+      `<input class="num" type="number" inputmode="decimal" aria-label="${b.n} 目前市值" data-h value="${v?(unitK(b.k)>1?Math.round(v*100)/100:Math.round(v)):''}" placeholder="${unitK(b.k)>1?'美元':'台幣'}">`+
+      `<div class="meter"><i></i><s></s></div><div class="st"></div></div>`;
+  }).join('');
+  $('#pfRows').querySelectorAll('.pfrow').forEach(r=>{
+    const k=r.dataset.k;
+    r.querySelector('[data-t]').oninput=e=>{p.t[k]=num(e.target.value);p.preset='custom';update()};
+    r.querySelector('[data-h]').oninput=e=>{p.h[k]=num(e.target.value)*unitK(k);update()};
+  });
+}
+
+function renderPf(){
+  const p=state.pf,P=pfPlan();
+  document.querySelectorAll('#pfPreset button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===p.preset));
+  document.querySelectorAll('#pfUnit button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.u===p.unit));
+  $('#pfValHead').textContent=p.unit==='usd'?'目前市值（美元）':'目前市值（台幣）';
+  let maxOff=0;
+  BUCKETS.forEach(b=>{
+    const r=$(`.pfrow[data-k="${b.k}"]`);if(!r)return;
+    const cur=pct(num(p.h[b.k]),P.H),tgt=P.tw(b.k)*100,off=cur-tgt;
+    if(P.H>0)maxOff=Math.max(maxOff,Math.abs(off));
+    const used=tgt>0||num(p.h[b.k])>0;r.style.opacity=used?1:.55;
+    r.querySelector('.meter').style.display=r.querySelector('.st').style.display=used?'':'none';
+    const i=r.querySelector('.meter i');i.style.width=Math.min(100,cur)+'%';i.style.background=b.col;
+    r.querySelector('.meter s').style.left=`calc(${Math.min(100,tgt)}% - 1px)`;
+    r.querySelector('.meter s').style.display=tgt>0?'':'none';
+    r.querySelector('.st').innerHTML=P.H>0||tgt>0?`目前 ${cur.toFixed(1)}%・目標 ${tgt.toFixed(1)}%${P.H>0&&Math.abs(off)>5?`　<span class="off">偏離 ${off>0?'+':''}${off.toFixed(1)}%</span>`:''}`:'';
+  });
+  $('#pfTotal').textContent=fmt(P.H);
+  $('#pfNote').textContent=(P.H>0?`約 ${usd(P.H)}。`:'')+(P.sumT<=0?'請至少給一個類別目標比例。':
+    P.sumT!==100?`目標合計 ${P.sumT}%，會自動按比例換算成 100%。`:
+    P.H<=0?'還沒有持有市值，本月投入會直接照目標比例分配。':
+    maxOff>5?'有類別偏離目標超過 5 個百分點，本月資金會優先補它。偏離很大時，也可以考慮賣出一部分來再平衡。':
+    '各類別都在目標 ±5% 以內，照常定期定額就好。');
+  $('#pfC').placeholder=last&&last.v>0?`自動：${Math.round(last.v).toLocaleString('zh-TW')}`:'0';
+  const after=P.H+P.C;
+  $('#pfBuy').innerHTML=P.C<=0?'<p class="empty" style="text-align:left;grid-column:1/-1">本月沒有投資資金可分配。</p>':
+    BUCKETS.filter(b=>P.buy[b.k]>0).map(b=>`<div><span>${b.n}${b.k!=='tw'?`<small>約 ${usd(P.buy[b.k])}</small>`:''}</span><b>${fmt(P.buy[b.k])}</b></div>`).join('')+
+    `<p class="hint" style="grid-column:1/-1;margin:6px 0 0">買完後：${BUCKETS.filter(b=>num(p.h[b.k])+P.buy[b.k]>0).map(b=>`${b.n} ${pct(num(p.h[b.k])+P.buy[b.k],after).toFixed(1)}%`).join('・')}</p>`;
+  $('#pfApply').disabled=P.C<=0||P.sumT<=0;
+}
+
+// ===== 資產成長紀錄 =====
+const invTotal=()=>BUCKETS.reduce((s,b)=>s+num(state.pf.h[b.k]),0);
+function snapshot(){
+  const m=ym(),e={m,ef:Math.round(num(state.ef.saved)),inv:Math.round(invTotal()),contrib:Math.round(num(state.pf.contrib))};
+  const i=state.hist.findIndex(x=>x.m===m);
+  i>=0?state.hist[i]=e:state.hist.push(e);
+  state.hist.sort((a,b)=>a.m<b.m?-1:1);
+}
+function growthChart(h){
+  if(h.length<2)return '<p class="empty">記錄兩個月以上，就會畫出成長曲線。</p>';
+  const W=320,H=150,L=6,R=6,T=16,B=20,n=h.length;
+  const tot=h.map(x=>x.ef+x.inv),base=h.map(x=>x.ef+x.contrib);
+  const mx=Math.max(...tot,...base)*1.08||1;
+  const X=i=>L+(W-L-R)*i/(n-1),Y=v=>T+(H-T-B)*(1-v/mx);
+  const line=(arr,col,w,dash)=>`<polyline fill="none" stroke="${col}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"${dash?` stroke-dasharray="${dash}"`:''} points="${arr.map((v,i)=>X(i).toFixed(1)+','+Y(v).toFixed(1)).join(' ')}"/>`;
+  const area=`<polygon fill="#7A9E8E" opacity=".14" points="${X(0)},${Y(0)} ${tot.map((v,i)=>X(i).toFixed(1)+','+Y(v).toFixed(1)).join(' ')} ${X(n-1)},${Y(0)}"/>`;
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="資產成長曲線">`+
+    `<line x1="${L}" x2="${W-R}" y1="${Y(0)}" y2="${Y(0)}" stroke="#D6CCBF"/>`+area+
+    line(base,'#C4B8A9',2,'5 4')+line(tot,'#557A6B',2.5)+
+    `<circle cx="${X(n-1)}" cy="${Y(tot[n-1])}" r="3.5" fill="#557A6B"/>`+
+    `<text x="${L}" y="11" font-size="11" fill="#7F766B">最高 ${wan(Math.max(...tot))}</text>`+
+    `<text x="${L}" y="${H-5}" font-size="11" fill="#7F766B">${h[0].m}</text>`+
+    `<text x="${W-R}" y="${H-5}" font-size="11" fill="#7F766B" text-anchor="end">${h[n-1].m}</text></svg>`;
+}
+function renderGrowth(){
+  const inv=invTotal(),ef=num(state.ef.saved),all=inv+ef,ct=num(state.pf.contrib),h=state.hist;
+  const pl=inv-ct,prev=h.length?h[h.length-1]:null,lastAll=prev?prev.ef+prev.inv:null;
+  const sign=v=>v>0?'up':v<0?'dn':'';
+  $('#grStat').innerHTML=
+    `<div><small>總資產</small><b>${wan(all)}</b></div>`+
+    `<div><small>投資損益</small><b class="${sign(pl)}">${pl>0?'+':''}${wan(pl)}${ct>0?`<small>${(pl/ct*100).toFixed(1)}%</small>`:''}</b></div>`+
+    `<div><small>較上次紀錄</small><b class="${lastAll==null?'':sign(all-lastAll)}">${lastAll==null?'—':(all-lastAll>0?'+':'')+wan(all-lastAll)}</b></div>`;
+  $('#grChart').innerHTML=growthChart(h);
+  $('#grBody').innerHTML=h.length?h.map((x,i)=>{
+    const t=x.ef+x.inv,p=i>0?h[i-1].ef+h[i-1].inv:null,d=p==null?null:t-p;
+    return `<tr><td>${x.m}</td><td>${fmt(t)}</td><td>${fmt(x.inv)}</td><td style="color:${d==null?'':d>=0?'var(--sage-d)':'var(--warn)'}">${d==null?'—':(d>=0?'+':'')+wan(d)}</td><td class="no-print"><button class="x" data-del="${i}" aria-label="刪除 ${x.m} 紀錄">×</button></td></tr>`;
+  }).reverse().slice(0,24).join(''):'<tr><td colspan="5" style="text-align:left;color:var(--muted)">還沒有紀錄。每月更新一次市值後按上面的按鈕。</td></tr>';
+}
+
+// ===== 股息目標試算 =====
+function loanPay(l){
+  const P=num(l.amt),r=num(l.rate)/1200,n=num(l.yrs)*12;
+  if(P<=0||n<=0)return 0;
+  return r>0?P*r/(1-Math.pow(1+r,-n)):P/n;
+}
+function goalCalc(){
+  const g=state.goal,rate=num(state.an.rate),r=rate/1200;
+  const pay=g.loans.reduce((t,l)=>t+loanPay(l),0);
+  const net=num(g.yld)/100*(1-num(g.tax)/100);
+  const need=net>0?pay*12*(1+num(g.buf)/100)/net:Infinity;
+  const yrs=num(g.goalAge)-num(g.age),n=Math.round(yrs*12);
+  const P=invTotal()>0?invTotal():num(state.an.principal);
+  let pmt=null;
+  if(n>0&&isFinite(need)){
+    const grow=Math.pow(1+r,n);
+    pmt=Math.max(0,r>0?(need-P*grow)*r/(grow-1):(need-P)/n);
+  }
+  const cur=last?Math.max(0,last.v):0;
+  const mNow=isFinite(need)?monthsTo(need,P,cur,rate):Infinity;
+  return{pay,need,yrs,n,P,pmt,cur,mNow,rate};
+}
+function renderLoans(){
+  const box=$('#gLoans');box.innerHTML='';
+  state.goal.loans.forEach((l,i)=>{
+    const d=document.createElement('div');d.className='loan';
+    d.innerHTML=`<div class="hd"><input aria-label="貸款名稱" value="${esc(l.n)}"><button class="del no-print" aria-label="刪除這筆貸款">×</button></div>`+
+      `<label>貸款金額<input class="num" type="number" inputmode="decimal" data-f="amt" value="${l.amt||''}"></label>`+
+      `<label>年利率 %<input class="num" type="number" inputmode="decimal" step="0.01" data-f="rate" value="${l.rate||''}"></label>`+
+      `<label>年限<input class="num" type="number" inputmode="decimal" data-f="yrs" value="${l.yrs||''}"></label>`+
+      `<label>每月繳<input class="num" type="text" readonly tabindex="-1" data-pay style="border-color:transparent;background:transparent"></label>`;
+    d.querySelector('.hd input').oninput=e=>{l.n=e.target.value;save()};
+    d.querySelector('.del').onclick=()=>{state.goal.loans.splice(i,1);renderLoans();update()};
+    d.querySelectorAll('[data-f]').forEach(el=>el.oninput=()=>{l[el.dataset.f]=num(el.value);update()});
+    box.appendChild(d);
+  });
+}
+function renderGoal(){
+  const g=state.goal,G=goalCalc();
+  document.querySelectorAll('#gLoans .loan').forEach((d,i)=>{d.querySelector('[data-pay]').value=fmt(loanPay(g.loans[i]))});
+  const age=m=>(num(g.age)+m/12).toFixed(1);
+  const lines=[
+    ['每月要付的貸款',fmt(G.pay)],
+    ['需要的配息資產',isFinite(G.need)?fmt(G.need):'請填殖利率'],
+    ['目前投資市值',fmt(G.P)],
+    [`要在 ${num(g.goalAge)} 歲達成，每月需投入`,G.n<=0?'<span style="font-size:14px">目標年齡要大於現在</span>':G.pmt==null?'—':G.pmt<=0?'已足夠':fmt(G.pmt),G.pmt!=null&&G.n>0?(G.cur>=G.pmt?'ok':'no'):''],
+    ['照本月投資資金',G.cur<=0?'本月沒有投資資金':isFinite(G.mNow)?`約 ${age(G.mNow)} 歲達成`:'100 年內難達成',G.cur>0&&isFinite(G.mNow)&&G.mNow<=G.n?'ok':'no']
+  ];
+  $('#gOut').innerHTML=lines.map(([a,b,c])=>`<div><span>${a}</span><b class="${c||''}">${b}</b></div>`).join('')+
+    `<p class="hint" style="margin:6px 0 0">成長期年化 ${G.rate}%；本月投資資金 ${fmt(G.cur)}。${G.pmt>0&&G.cur<G.pmt?`每月還差 ${fmt(G.pmt-G.cur)}，可以提高投資比例或延後目標年齡。`:''}</p>`;
+  // 轉換時間表
+  const sw=Math.max(1,Math.round(num(g.sw))),endAge=num(g.goalAge),mp=G.pmt>0?G.pmt:G.cur;
+  const rows=[];
+  for(let k=sw;k>=0;k--){
+    const a=endAge-k,m=Math.round((a-num(g.age))*12);if(m<0)continue;
+    const div=Math.round((sw-k)/sw*100);
+    rows.push(`<tr><td>${a} 歲</td><td>${100-div}%</td><td class="y">${div}%</td><td>${fmt(fv(G.P,mp,G.rate,m))}</td></tr>`);
+  }
+  $('#gGlide').innerHTML=rows.join('')||'<tr><td colspan="4">請確認年齡設定</td></tr>';
+}
+
+// ===== 每月收支紀錄 =====
+function monthSnap(){
+  const c=calc(),m=ym(),e={m,inc:Math.round(c.inc),exp:Math.round(c.exp),by:Object.fromEntries(CATS.map(k=>[k,Math.round(c.by[k])]))};
+  const i=state.months.findIndex(x=>x.m===m);
+  i>=0?state.months[i]=e:state.months.push(e);
+  state.months.sort((a,b)=>a.m<b.m?-1:1);
+}
+function monthChart(ms){
+  if(!ms.length)return '<p class="empty">還沒有紀錄，月底按下方按鈕記一次。</p>';
+  const d=ms.slice(-12),W=320,H=150,L=4,R=4,T=16,B=20,n=d.length;
+  const mx=Math.max(...d.map(x=>Math.max(x.inc,x.exp)))*1.1||1;
+  const slot=(W-L-R)/n,bw=Math.min(14,slot*.36),Y=v=>T+(H-T-B)*(1-v/mx),base=Y(0);
+  let g='';
+  d.forEach((x,i)=>{
+    const cx=L+slot*(i+.5);
+    g+=`<rect x="${(cx-bw-1).toFixed(1)}" y="${Y(x.inc).toFixed(1)}" width="${bw.toFixed(1)}" height="${(base-Y(x.inc)).toFixed(1)}" rx="2" fill="#7A9E8E"/>`;
+    g+=`<rect x="${(cx+1).toFixed(1)}" y="${Y(x.exp).toFixed(1)}" width="${bw.toFixed(1)}" height="${(base-Y(x.exp)).toFixed(1)}" rx="2" fill="#C98B84"/>`;
+    if(n<=6||i%2===n%2||i===n-1)g+=`<text x="${cx.toFixed(1)}" y="${H-5}" font-size="10.5" fill="#7F766B" text-anchor="middle">${+x.m.slice(5)}月</text>`;
+  });
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="每月收入支出長條圖"><line x1="${L}" x2="${W-R}" y1="${base}" y2="${base}" stroke="#D6CCBF"/>`+
+    `<text x="${L}" y="11" font-size="11" fill="#7F766B">最高 ${wan(mx/1.1)}</text>${g}</svg>`;
+}
+function renderMonths(){
+  const ms=state.months,c=last;
+  const rec=ms.slice(-6),avgE=rec.length?rec.reduce((t,x)=>t+x.exp,0)/rec.length:0;
+  const sr=x=>x.inc>0?(x.inc-x.exp)/x.inc*100:0;
+  const avgS=rec.length?rec.reduce((t,x)=>t+sr(x),0)/rec.length:0;
+  const prev=ms.filter(x=>x.m<ym()).slice(-1)[0];
+  const diff=prev?c.exp-prev.exp:null;
+  // 本月與上月差最多的類別
+  let mv='';
+  if(prev&&prev.by){let best=null;CATS.forEach(k=>{const dd=c.by[k]-(prev.by[k]||0);if(!best||Math.abs(dd)>Math.abs(best[1]))best=[k,dd]});if(best&&Math.abs(best[1])>=1)mv=`<small>${best[0]} ${best[1]>0?'+':''}${wan(best[1])}</small>`}
+  $('#mStat').innerHTML=
+    `<div><small>平均月支出</small><b>${rec.length?wan(avgE):'—'}${rec.length?`<small>近 ${rec.length} 個月</small>`:''}</b></div>`+
+    `<div><small>平均儲蓄率</small><b class="${avgS>=20?'up':rec.length?'dn':''}">${rec.length?avgS.toFixed(0)+'%':'—'}</b></div>`+
+    `<div><small>比上月支出</small><b class="${diff==null?'':diff>0?'dn':'up'}">${diff==null?'—':(diff>0?'+':'')+wan(diff)}${mv}</b></div>`;
+  $('#mChart').innerHTML=monthChart(ms);
+  $('#mBody').innerHTML=ms.length?ms.map((x,i)=>`<tr><td>${x.m}</td><td>${fmt(x.inc)}</td><td>${fmt(x.exp)}</td><td style="color:${x.inc-x.exp>=0?'var(--sage-d)':'var(--warn)'}">${fmt(x.inc-x.exp)}</td><td>${sr(x).toFixed(0)}%</td><td class="no-print"><button class="x" data-mdel="${i}" aria-label="刪除 ${x.m} 收支紀錄">×</button></td></tr>`).reverse().slice(0,24).join(''):
+    '<tr><td colspan="6" style="text-align:left;color:var(--muted)">還沒有紀錄。</td></tr>';
+  const done=ms.some(x=>x.m===ym());
+  $('#mSnap').textContent=done?'更新本月收支紀錄':'記錄本月收支（月底按一次）';
 }
 
 let last;
@@ -379,7 +785,7 @@ function update(){
   $('#efNote').textContent=c.target<=0?'先輸入支出，才能算出目標金額。':c.gap<=0?'緊急預備金已經存滿，之後的 50% 會全部轉到投資資金。':`已完成 ${c.pct.toFixed(1)}%，還差 ${fmt(c.gap)}${c.toE>0?`，照目前約 ${Math.ceil(c.gap/c.toE)} 個月存滿`:''}。`;
   const dep=$('#efDeposit');dep.disabled=c.toE<=0;
   dep.textContent=c.toE>0?`把本月的 ${fmt(c.toE)} 存進預備金`:'本月沒有要存進預備金的金額';
-  renderAnnuity();renderEtf();save();
+  renderMonths();renderPf();renderGrowth();renderGoal();renderAnnuity();renderEtf();save();
 }
 
 function reportPages(){
@@ -406,7 +812,18 @@ function reportPages(){
     blk(`ETF 組合前 5 名（月存 ${fmt(state.etf.monthly)}）`,`<table>${combos().res.slice(0,5).map(r=>row(r.parts.map(([x,w])=>`${x.c} ${x.n} ${Math.round(w*100)}%`).join('<br>'),isFinite(r.n)?`約 ${(r.n/12).toFixed(1)} 年`:'難達標',`年化 ${r.ret.toFixed(1)}%，波動 ${Math.round(r.vol)}%`)).join('')}</table>`)+
     '<p class="hint" style="margin-top:20px">ETF 報酬與波動為粗估假設，不代表未來表現。</p>'
   );
-  return [p1,p2];
+  // 第 3 頁：收支紀錄 + 海外資產配置 + 成長紀錄
+  const P=pfPlan(),pf=state.pf;
+  const p3=page(
+    `<h1 style="font-size:28px">收支與資產</h1><p class="sub">${date}</p>`+
+    (state.months.length?blk('每月收支紀錄',`<div class="chart" style="max-width:520px">${monthChart(state.months)}</div><table style="margin-top:10px">${state.months.slice(-12).reverse().map(x=>row(x.m,fmt(x.inc-x.exp),`收入 ${fmt(x.inc)}・支出 ${fmt(x.exp)}`)).join('')}</table>`):'')+
+    blk(`目前配置（總市值 ${fmt(P.H)}）`,`<table>${BUCKETS.filter(b=>P.tw(b.k)>0||num(pf.h[b.k])>0).map(b=>row(b.n,fmt(pf.h[b.k]),`目前 ${pct(num(pf.h[b.k]),P.H).toFixed(1)}%／目標 ${(P.tw(b.k)*100).toFixed(1)}%`)).join('')}</table>`)+
+    blk(`本月買進（投入 ${fmt(P.C)}）`,P.C>0?`<table>${BUCKETS.filter(b=>P.buy[b.k]>0).map(b=>row(b.n,fmt(P.buy[b.k]),b.k!=='tw'?'約 '+usd(P.buy[b.k]):'')).join('')}</table>`:'<p class="hint">本月沒有投資資金。</p>')+
+    blk('資產成長紀錄',`<div class="chart" style="max-width:520px">${growthChart(state.hist)}</div><table style="margin-top:10px">${state.hist.slice(-12).reverse().map(x=>row(x.m,fmt(x.ef+x.inv),`投資 ${fmt(x.inv)}・預備金 ${fmt(x.ef)}`)).join('')}</table>`)+
+    (()=>{const G=goalCalc();return blk('股息目標',`<table>${row('每月貸款',fmt(G.pay))}${row('需要的配息資產',isFinite(G.need)?fmt(G.need):'—',`殖利率 ${state.goal.yld}%、緩衝 ${state.goal.buf}%`)}${row(`${state.goal.goalAge} 歲達成每月需投入`,G.pmt==null?'—':fmt(G.pmt))}</table>`)})()+
+    `<p class="hint" style="margin-top:20px">累積投入本金 ${fmt(pf.contrib)}，美元匯率以 ${pf.fx} 計算。</p>`
+  );
+  return [p1,p2,p3];
 }
 
 // 事件綁定
@@ -433,6 +850,57 @@ $('#etfScope').onclick=e=>{const b=e.target.closest('button');if(!b)return;state
 $('#etfYears').oninput=e=>{state.etf.years=num(e.target.value);update()};
 $('#etfMonthly').oninput=e=>{state.etf.monthly=num(e.target.value);update()};
 $('#etfMore').onclick=()=>{etfShow+=12;renderEtf()};
+
+$('#pfPreset').innerHTML=Object.entries(PRESETS).map(([k,v])=>`<button data-p="${k}">${v.n}</button>`).join('');
+$('#pfPreset').onclick=e=>{
+  const b=e.target.closest('button');if(!b)return;const p=state.pf;p.preset=b.dataset.p;
+  if(PRESETS[p.preset].t){p.t={...zeros(),...PRESETS[p.preset].t};p.picks={}}
+  renderPfRows();update();
+};
+$('#pfUnit').onclick=e=>{const b=e.target.closest('button');if(!b)return;state.pf.unit=b.dataset.u;renderPfRows();update()};
+$('#pfFx').oninput=e=>{
+  const p=state.pf,old=num(p.fx)||1,nw=num(e.target.value);if(nw<=0)return;
+  // 用美元輸入時，美元持股數量不變、台幣價值跟著匯率變
+  if(p.unit==='usd')BUCKETS.forEach(b=>{if(b.k!=='tw')p.h[b.k]=num(p.h[b.k])/old*nw});
+  p.fx=nw;update();
+};
+$('#pfC').oninput=e=>{state.pf.c=e.target.value===''?'':num(e.target.value);update()};
+$('#pfMin').oninput=e=>{state.pf.min=num(e.target.value);update()};
+$('#pfApply').onclick=()=>{
+  const p=state.pf,P=pfPlan();if(P.C<=0)return;
+  if(p.lastMonth===ym()&&!confirm('這個月已經加過一次了，確定要再加一次？'))return;
+  BUCKETS.forEach(b=>p.h[b.k]=num(p.h[b.k])+P.buy[b.k]);
+  p.contrib=Math.round(num(p.contrib)+P.C);p.lastMonth=ym();p.c='';
+  $('#pfC').value='';$('#grContrib').value=p.contrib;
+  snapshot();renderPfRows();update();
+};
+$('#grContrib').oninput=e=>{state.pf.contrib=num(e.target.value);update()};
+$('#grSnap').onclick=()=>{
+  if(invTotal()+num(state.ef.saved)<=0){alert('先在「海外資產配置」填入目前市值，或在預備金填入已存金額。');return}
+  snapshot();update();
+};
+$('#grBody').onclick=e=>{
+  const b=e.target.closest('[data-del]');if(!b)return;const i=+b.dataset.del;
+  if(confirm(`刪除 ${state.hist[i].m} 的紀錄？`)){state.hist.splice(i,1);update()}
+};
+
+document.querySelectorAll('[data-g]').forEach(el=>el.oninput=()=>{state.goal[el.dataset.g]=num(el.value);update()});
+$('#gAddLoan').onclick=()=>{state.goal.loans.push({n:'貸款',amt:0,rate:2,yrs:20});renderLoans();update()};
+$('#gToAn').onclick=()=>{
+  const G=goalCalc();if(!isFinite(G.need))return;
+  state.an.target=Math.round(G.need/10000)*10000;$('#anTarget').value=state.an.target;
+  if(invTotal()>0){state.an.principal=Math.round(invTotal());$('#anPrincipal').value=state.an.principal}
+  update();$('#annuity').scrollIntoView({behavior:'smooth'});
+};
+$('#mSnap').onclick=()=>{
+  if(calc().inc<=0&&calc().exp<=0){alert('先輸入本月的收入和支出。');return}
+  monthSnap();update();
+};
+$('#mBody').onclick=e=>{
+  const b=e.target.closest('[data-mdel]');if(!b)return;const i=+b.dataset.mdel;
+  if(confirm(`刪除 ${state.months[i].m} 的收支紀錄？`)){state.months.splice(i,1);update()}
+};
+$('#etfCap').onchange=e=>{state.etf.cap=+e.target.value;etfShow=12;update()};
 
 $('#pdfBtn').onclick=async()=>{
   const btn=$('#pdfBtn');
@@ -476,7 +944,9 @@ function init(){
   $('#efSaved').value=state.ef.saved||'';
   document.querySelectorAll('[data-an]').forEach(el=>el.value=state.an[el.dataset.an]);
   $('#etfYears').value=state.etf.years;$('#etfMonthly').value=state.etf.monthly;
-  renderIncome();renderExpenses();update();
+  $('#pfFx').value=state.pf.fx;$('#pfC').value=state.pf.c;$('#pfMin').value=state.pf.min;$('#grContrib').value=state.pf.contrib||'';
+  document.querySelectorAll('[data-g]').forEach(el=>el.value=state.goal[el.dataset.g]);
+  renderIncome();renderExpenses();renderPfRows();renderLoans();update();
 }
 init();
 </script>
