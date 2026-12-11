@@ -120,6 +120,17 @@ select.sel{width:150px;justify-self:end;text-align:right}
 .pfrow .nm small.pick{color:var(--sage-d);font-weight:500}
 .mkeys{display:flex;gap:14px;font-size:13px;color:var(--muted);margin:6px 0 0}
 .mkeys i{display:inline-block;width:10px;height:10px;border-radius:3px;vertical-align:-1px;margin-right:5px}
+.sync{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--field);border-radius:12px;padding:8px 12px;margin-bottom:12px;font-size:13.5px;color:var(--muted)}
+.sync[hidden]{display:none}
+.sync .btn{padding:6px 12px;font-size:14px;white-space:nowrap}
+.fun{margin:-4px 0 16px}
+.fun .bar i{background:#C98B84}
+.fun .bar.over i{background:var(--warn)}
+.fun ul{list-style:none;margin:8px 0 0;padding:0;font-size:14px;font-variant-numeric:tabular-nums}
+.fun li{display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px dashed var(--line)}
+.fun li small{color:var(--muted)}
+.fun details{margin-top:8px}
+.fun summary{color:var(--sage-d);font-size:14px;cursor:pointer}
 td .x{border:0;background:none;color:var(--warn);font-size:18px;padding:0 4px}
 @media print{.no-print{display:none!important}body{background:#fff}}
 </style>
@@ -160,6 +171,14 @@ td .x{border:0;background:none;color:var(--warn);font-size:18px;padding:0 4px}
   <p class="hint" style="margin:0">本月結餘</p>
   <p class="bal" id="bal"></p>
   <div class="alloc" id="alloc"></div>
+  <div class="box fun" id="funBox" hidden>
+    <strong>小確幸日常花費</strong>
+    <div class="sync no-print" id="syncBar" style="margin:8px 0 0"><span id="syncMsg"></span><button class="btn" id="syncBtn">同步 LINE</button></div>
+    <div class="bar" id="funBarWrap"><i id="funBar"></i></div>
+    <div class="stat" id="funStat" style="margin:8px 0 0"></div>
+    <ul id="funCats"></ul>
+    <details><summary>最近 10 筆</summary><ul id="funRecent"></ul></details>
+  </div>
   <div class="box">
     <strong>緊急預備金</strong>
     <p class="label" style="margin-top:6px">要存幾個月的生活費</p>
@@ -179,7 +198,7 @@ td .x{border:0;background:none;color:var(--warn);font-size:18px;padding:0 4px}
   <div class="mkeys"><span><i style="background:#7A9E8E"></i>收入</span><span><i style="background:#C98B84"></i>支出</span></div>
   <button class="btn no-print" id="mSnap" style="width:100%;margin-top:12px">記錄本月收支（月底按一次）</button>
   <p class="hint">同一個月重複按會覆蓋成最新數字。下個月改收支前先按，就能留下每個月的紀錄。</p>
-  <div class="tbl"><table><thead><tr><th>月份</th><th>收入</th><th>支出</th><th>結餘</th><th>儲蓄率</th><th class="no-print"></th></tr></thead><tbody id="mBody"></tbody></table></div>
+  <div class="tbl"><table><thead><tr><th>月份</th><th>收入</th><th>支出</th><th>結餘</th><th>小確幸</th><th>儲蓄率</th><th class="no-print"></th></tr></thead><tbody id="mBody"></tbody></table></div>
 </section>
 
 <section id="pfSec">
@@ -278,6 +297,10 @@ td .x{border:0;background:none;color:var(--warn);font-size:18px;padding:0 4px}
     <button class="btn ghost" id="resetBtn" style="grid-column:1/-1;color:var(--warn)">清除全部資料</button>
   </div>
   <input type="file" id="importFile" accept="application/json,.json" hidden>
+  <p class="label" style="margin-top:18px">LINE 記帳同步</p>
+  <div class="field"><label for="syncUrl">網址</label><input id="syncUrl" placeholder="https://script.google.com/…/exec"></div>
+  <div class="field"><label for="syncKey">API_KEY</label><input id="syncKey" type="password" autocomplete="off"></div>
+  <p class="hint" style="margin:0">填好後，每次打開網頁會自動同步：把本月小確幸額度傳給機器人，並抓回你在 LINE 記的日常花費，顯示在「餘額分配」裡。網址和金鑰只存在這支手機，不會出現在 GitHub 上。</p>
 </section>
 </div>
 
@@ -286,7 +309,7 @@ const KEY='budget-book-v1';
 const CATS=['食','衣','住','行','娛樂','保險','家庭','貸款','醫療','人情','學習','其他'];
 const COLOR={食:'#D2A36C',衣:'#C98B84',住:'#7A9E8E',行:'#86A7C0',娛樂:'#9B8FB5',保險:'#A3B57A',家庭:'#E0A9A0',貸款:'#8C7B6B',醫療:'#7FB3B0',人情:'#B9809E',學習:'#93A3C9',其他:'#B5AA9C'};
 const KW={
-  食:['餐','食','飯','飲','咖啡','茶','早餐','午餐','晚餐','宵夜','外送','超市','菜','水果','零食','麵','便當'],
+  食:['餐','食','飯','飲','咖啡','茶','早餐','午餐','晚餐','宵夜','外送','超市','菜','水果','零食','麵','便當','全聯','家樂福','超商','7-11','711','全家','萊爾富'],
   衣:['衣','裝','鞋','褲','服','帽','洗衣','包包','飾'],
   住:['房','租','水電','電費','水費','瓦斯','管理費','網路','電信','手機','家具','家電','日用','居'],
   行:['油','車','交通','停車','捷運','高鐵','台鐵','公車','計程','uber','保養','etag','機票'],
@@ -393,7 +416,7 @@ const CORR={'em-em':.55,'em-eq':.6,'eq-reit':.65,'em-reit':.5,'reit-reit':.9,'eq
 
 const DEFAULT={v:2,salary:0,incomes:[],expenses:[],ef:{months:6,saved:0,lastMonth:''},an:{target:25000000,principal:0,rate:8,min:10000,max:50000,step:5000},etf:{years:25,monthly:20000,scope:'all',cap:70,phase:'growth',cats:ETF_CATS.slice()},
   goal:{age:25,goalAge:42,loans:[{n:'房貸',amt:16000000,rate:2.2,yrs:30},{n:'車貸',amt:3200000,rate:3,yrs:5}],yld:5,tax:5,buf:20,sw:5},
-  pf:{preset:'g80',t:{...zeros(),...PRESETS.g80.t},h:zeros(),fx:31,unit:'twd',c:'',min:3000,lastMonth:'',lastAmt:0,contrib:0,picks:{}},hist:[],months:[]};
+  pf:{preset:'g80',t:{...zeros(),...PRESETS.g80.t},h:zeros(),fx:31,unit:'twd',c:'',min:3000,lastMonth:'',lastAmt:0,contrib:0,picks:{}},hist:[],months:[],sync:{url:'',key:'',last:''},fun:null};
 
 const $=s=>document.querySelector(s);
 const num=v=>{const n=parseFloat(v);return isFinite(n)?n:0};
@@ -403,8 +426,9 @@ const ym=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+
 function merge(s){
   const d=JSON.parse(JSON.stringify(DEFAULT));s=s||{};const sp=s.pf||{};
   const m={...d,...s,ef:{...d.ef,...s.ef},an:{...d.an,...s.an},etf:{...d.etf,...s.etf},goal:{...d.goal,...s.goal},
-    pf:{...d.pf,...sp,t:{...zeros(),...(sp.t||d.pf.t)},h:{...zeros(),...sp.h}},hist:Array.isArray(s.hist)?s.hist:[],months:Array.isArray(s.months)?s.months:[]};
+    pf:{...d.pf,...sp,t:{...zeros(),...(sp.t||d.pf.t)},h:{...zeros(),...sp.h}},hist:Array.isArray(s.hist)?s.hist:[],months:Array.isArray(s.months)?s.months:[],sync:{...d.sync,...s.sync}};
   m.pf.picks=sp.picks||{};
+  m.expenses=(m.expenses||[]).filter(e=>!e.line); // 移除舊版同步進支出的 LINE 項目
   // 舊版資料：自動納入新增的 ETF 類別
   if(!(s.v>=2)){NEW_CATS.forEach(c=>{if(!m.etf.cats.includes(c))m.etf.cats.push(c)});m.v=2}
   return m;
@@ -742,7 +766,7 @@ function renderGoal(){
 
 // ===== 每月收支紀錄 =====
 function monthSnap(){
-  const c=calc(),m=ym(),e={m,inc:Math.round(c.inc),exp:Math.round(c.exp),by:Object.fromEntries(CATS.map(k=>[k,Math.round(c.by[k])]))};
+  const c=calc(),m=ym(),e={m,inc:Math.round(c.inc),exp:Math.round(c.exp),by:Object.fromEntries(CATS.map(k=>[k,Math.round(c.by[k])])),fun:Math.round(c.f),funSpent:state.fun&&state.fun.m===m?state.fun.spent:null};
   const i=state.months.findIndex(x=>x.m===m);
   i>=0?state.months[i]=e:state.months.push(e);
   state.months.sort((a,b)=>a.m<b.m?-1:1);
@@ -777,10 +801,49 @@ function renderMonths(){
     `<div><small>平均儲蓄率</small><b class="${avgS>=20?'up':rec.length?'dn':''}">${rec.length?avgS.toFixed(0)+'%':'—'}</b></div>`+
     `<div><small>比上月支出</small><b class="${diff==null?'':diff>0?'dn':'up'}">${diff==null?'—':(diff>0?'+':'')+wan(diff)}${mv}</b></div>`;
   $('#mChart').innerHTML=monthChart(ms);
-  $('#mBody').innerHTML=ms.length?ms.map((x,i)=>`<tr><td>${x.m}</td><td>${fmt(x.inc)}</td><td>${fmt(x.exp)}</td><td style="color:${x.inc-x.exp>=0?'var(--sage-d)':'var(--warn)'}">${fmt(x.inc-x.exp)}</td><td>${sr(x).toFixed(0)}%</td><td class="no-print"><button class="x" data-mdel="${i}" aria-label="刪除 ${x.m} 收支紀錄">×</button></td></tr>`).reverse().slice(0,24).join(''):
-    '<tr><td colspan="6" style="text-align:left;color:var(--muted)">還沒有紀錄。</td></tr>';
+  $('#mBody').innerHTML=ms.length?ms.map((x,i)=>`<tr><td>${x.m}</td><td>${fmt(x.inc)}</td><td>${fmt(x.exp)}</td><td style="color:${x.inc-x.exp>=0?'var(--sage-d)':'var(--warn)'}">${fmt(x.inc-x.exp)}</td><td style="color:${x.funSpent!=null&&x.funSpent>x.fun?'var(--warn)':''}">${x.funSpent!=null?wan(x.funSpent)+'／'+wan(x.fun):'—'}</td><td>${sr(x).toFixed(0)}%</td><td class="no-print"><button class="x" data-mdel="${i}" aria-label="刪除 ${x.m} 收支紀錄">×</button></td></tr>`).reverse().slice(0,24).join(''):
+    '<tr><td colspan="7" style="text-align:left;color:var(--muted)">還沒有紀錄。</td></tr>';
   const done=ms.some(x=>x.m===ym());
   $('#mSnap').textContent=done?'更新本月收支紀錄':'記錄本月收支（月底按一次）';
+}
+
+// ===== LINE 記帳同步 =====
+let syncing=false;
+async function syncLine(silent){
+  const s=state.sync;if(!s.url||!s.key||syncing)return;
+  syncing=true;$('#syncMsg').textContent='同步中…';
+  try{
+    // 把本月小確幸額度一起傳給機器人，讓它回報「還剩多少」
+    const m=ym(),budget=Math.max(0,Math.round(last?last.f:0));
+    const res=await fetch(`${s.url}?key=${encodeURIComponent(s.key)}&m=${m}&budget=${budget}`);
+    const j=await res.json();
+    if(!j.ok)throw new Error(j.error==='key'?'API_KEY 不對':'同步失敗');
+    state.fun={m,spent:Math.round(j.total),by:j.by||{},count:j.count,recent:(j.entries||[]).slice(-10).reverse()};
+    s.last=`${j.count} 筆・${new Date().toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit'})}`;
+    update();
+  }catch(err){
+    $('#syncMsg').textContent='同步失敗：'+(err.message||'請檢查網址')+'';
+    if(!silent)alert('LINE 同步失敗，請確認網址和 API_KEY。');
+    syncing=false;return;
+  }
+  syncing=false;renderSync();
+}
+function renderSync(){
+  const s=state.sync,on=!!(s.url&&s.key);
+  $('#funBox').hidden=!on;
+  if(!on)return;
+  if(!syncing)$('#syncMsg').textContent=s.last?`已同步 ${s.last}`:'尚未同步';
+  const f=state.fun&&state.fun.m===ym()?state.fun:{spent:0,by:{},count:0,recent:[]};
+  const budget=Math.max(0,last?last.f:0),left=budget-f.spent;
+  const now=new Date(),days=new Date(now.getFullYear(),now.getMonth()+1,0).getDate()-now.getDate()+1;
+  $('#funBarWrap').classList.toggle('over',left<0);
+  $('#funBar').style.width=(budget>0?Math.min(100,f.spent/budget*100):f.spent>0?100:0)+'%';
+  $('#funStat').innerHTML=
+    `<div><small>已花</small><b>${fmt(f.spent)}</b></div>`+
+    `<div><small>${left<0?'已超支':'還剩'}</small><b class="${left<0?'dn':'up'}">${fmt(Math.abs(left))}</b></div>`+
+    `<div><small>${days} 天・每天可花</small><b>${left>0?fmt(left/days):'—'}</b></div>`;
+  $('#funCats').innerHTML=Object.entries(f.by).sort((a,b)=>b[1]-a[1]).map(([c,v])=>`<li><span><span class="dot" style="display:inline-block;background:${COLOR[c]||'#B5AA9C'};margin-right:6px"></span>${esc(c)}</span><b>${fmt(v)}</b></li>`).join('')||'<li><small>這個月還沒在 LINE 記帳</small></li>';
+  $('#funRecent').innerHTML=f.recent.map(x=>`<li><span>${esc(x.name)} <small>${esc((x.t||'').slice(5,10))}・${esc(x.cat)}</small></span><b>${fmt(x.amt)}</b></li>`).join('')||'<li><small>沒有紀錄</small></li>';
 }
 
 let last;
@@ -794,7 +857,7 @@ function update(){
   const b=$('#bal');b.textContent=fmt(c.bal);b.classList.toggle('neg',c.bal<0);
   $('#alloc').innerHTML=c.bal<=0?'<p class="empty" style="text-align:left">本月沒有結餘，先檢查支出是否超過收入。</p>':
     [['緊急預備金',c.gap<=0?'已存滿，這份改投入投資資金':c.over>0?`結餘的 50%，超過目標的 ${fmt(c.over)} 改投入投資`:'結餘的 50%',c.toE,'#7A9E8E'],
-     ['每月小確幸','結餘的 30%',c.f,'#C98B84'],
+     ['每月小確幸',state.fun&&state.fun.m===ym()&&state.sync.url?`結餘的 30%・日常已花 ${fmt(state.fun.spent)}`:'結餘的 30%',c.f,'#C98B84'],
      ['投資資金',c.over>0?`結餘的 20% ＋ 預備金多出的 ${fmt(c.over)}`:'結餘的 20%',c.v,'#D2A36C']]
     .map(([t,s,v,col])=>`<div style="border-left-color:${col}"><span>${t}<small>${s}</small></span><b>${fmt(v)}</b></div>`).join('');
   document.querySelectorAll('#efMonths button').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.m===state.ef.months));
@@ -803,7 +866,7 @@ function update(){
   $('#efNote').textContent=c.target<=0?'先輸入支出，才能算出目標金額。':c.gap<=0?'緊急預備金已經存滿，之後的 50% 會全部轉到投資資金。':`已完成 ${c.pct.toFixed(1)}%，還差 ${fmt(c.gap)}${c.toE>0?`，照目前約 ${Math.ceil(c.gap/c.toE)} 個月存滿`:''}。`;
   const dep=$('#efDeposit');dep.disabled=c.toE<=0;
   dep.textContent=c.toE>0?`把本月的 ${fmt(c.toE)} 存進預備金`:'本月沒有要存進預備金的金額';
-  renderMonths();renderPf();renderGrowth();renderGoal();renderAnnuity();renderEtf();save();
+  renderSync();budgetWatch();renderMonths();renderPf();renderGrowth();renderGoal();renderAnnuity();renderEtf();save();
 }
 
 function reportPages(){
@@ -819,7 +882,7 @@ function reportPages(){
     blk('收入',`<table>${row('薪資',fmt(state.salary))}${state.incomes.map(i=>row(esc(i.name||'未命名'),fmt(i.amt))).join('')}${row('<b>總收入</b>',`<b>${fmt(c.inc)}</b>`)}</table>`)+
     blk('支出',`<table>${state.expenses.map(e=>row(esc(e.name||'未命名'),fmt(e.amt),catOf(e))).join('')}${row('<b>總支出</b>',`<b>${fmt(c.exp)}</b>`)}</table>`)+
     blk('支出比例',`<div class="pie" style="justify-content:flex-start"><div class="donut">${donut(c.by)}<div class="c">本月支出<b>${fmt(c.exp)}</b></div></div><ul class="legend">${legendHTML(c)}</ul></div>`)+
-    blk('餘額分配',`<table>${row('本月結餘',`<b>${fmt(c.bal)}</b>`)}${row('緊急預備金',fmt(c.toE))}${row('每月小確幸',fmt(c.f))}${row('投資資金',fmt(c.v),c.over>0?`含預備金多出 ${fmt(c.over)}`:'')}</table><p class="hint">緊急預備金目標 ${state.ef.months} 個月，共 ${fmt(c.target)}；已存 ${fmt(c.saved)}（${c.pct.toFixed(1)}%）</p>`)
+    blk('餘額分配',`<table>${row('本月結餘',`<b>${fmt(c.bal)}</b>`)}${row('緊急預備金',fmt(c.toE))}${row('每月小確幸',fmt(c.f),state.fun&&state.fun.m===ym()?`日常已花 ${fmt(state.fun.spent)}`:'')}${row('投資資金',fmt(c.v),c.over>0?`含預備金多出 ${fmt(c.over)}`:'')}</table><p class="hint">緊急預備金目標 ${state.ef.months} 個月，共 ${fmt(c.target)}；已存 ${fmt(c.saved)}（${c.pct.toFixed(1)}%）</p>`)
   );
 
   // 第 2 頁：年金試算 + ETF 排名
@@ -918,6 +981,12 @@ $('#mBody').onclick=e=>{
   const b=e.target.closest('[data-mdel]');if(!b)return;const i=+b.dataset.mdel;
   if(confirm(`刪除 ${state.months[i].m} 的收支紀錄？`)){state.months.splice(i,1);update()}
 };
+$('#syncBtn').onclick=()=>syncLine(false);
+$('#syncUrl').onchange=e=>{state.sync.url=e.target.value.trim();state.sync.last='';update();syncLine(false)};
+$('#syncKey').onchange=e=>{state.sync.key=e.target.value.trim();state.sync.last='';update();syncLine(false)};
+// 小確幸額度變動（改收支）時，停止輸入 3 秒後自動同步給機器人
+let syncTimer=null,lastBudget=null;
+function budgetWatch(){const b=Math.round(last?last.f:0);if(lastBudget!==null&&b!==lastBudget&&state.sync.url&&state.sync.key){clearTimeout(syncTimer);syncTimer=setTimeout(()=>syncLine(true),3000)}lastBudget=b}
 $('#etfPhase').onclick=e=>{const b=e.target.closest('button');if(!b)return;state.etf.phase=b.dataset.ph;etfShow=12;update()};
 $('#etfCap').onchange=e=>{state.etf.cap=+e.target.value;etfShow=12;update()};
 
@@ -965,7 +1034,9 @@ function init(){
   $('#etfYears').value=state.etf.years;$('#etfMonthly').value=state.etf.monthly;
   $('#pfFx').value=state.pf.fx;$('#pfC').value=state.pf.c;$('#pfMin').value=state.pf.min;$('#grContrib').value=state.pf.contrib||'';
   document.querySelectorAll('[data-g]').forEach(el=>el.value=state.goal[el.dataset.g]);
+  $('#syncUrl').value=state.sync.url;$('#syncKey').value=state.sync.key;
   renderIncome();renderExpenses();renderPfRows();renderLoans();update();
+  syncLine(true);
 }
 init();
 </script>
